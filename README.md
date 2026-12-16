@@ -278,19 +278,100 @@ Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/
 
 ## Telas
 
-> A UI final ainda será definida (há uma issue de decisão para isso). Estas são as propostas atuais.
+<p align="center">
+  <img src=".github/screenshots/prototipo/capa.png" alt="Cinco telas do Moqueca Quest lado a lado: entrada, panela, ingrediente coletado, badges e ranking final" width="900">
+  <br>
+  <sub>Protótipo de alta fidelidade. Mobile em 390×844, admin em 1280×900.</sub>
+</p>
 
-### Opção A — dark + paleta GDG (código atual)
+O visual é um **fliperama na orla**: pixel art em modo claro, com as quatro cores do Google e um mascote que reage a tudo o que você faz. Nada de tema de Halloween nem de tela escura. A ideia é que o app pareça um joguinho de Aracaju, não um formulário de evento.
 
-| Entrada | Panela | Badges | Admin |
+### As regras do visual
+
+| O quê | Como | Por quê |
+|---|---|---|
+| Fundo | Branco `#FFFFFF`, superfícies `#F1F3F4`, texto `#202124` | O app é usado de dia, no sol, entre um stand e outro |
+| Cores | Azul `#4285F4` para ações, vermelho `#EA4335` para o Crabuntu, amarelo `#FBBC04` e verde `#34A853` de apoio | É a identidade do GDG, e as quatro juntas lembram os arcos da Orla |
+| Barro | `#B8643A`, `#7B3A1D` e `#D9875A`, **só** na panela | A panela de barro é o único objeto "quente" da tela |
+| Faixa | Quatro cores no topo de toda tela | Assinatura do evento, visível até em print de story |
+| Bordas e sombras | Borda de 2px, sombra dura de 4px, sem arredondamento | Cara de bloco, de botão de fliperama |
+| Fontes | Silkscreen em títulos e rótulos; Google Sans Flex / Inter no texto corrido | Pixel onde é para ler rápido, fonte limpa onde é para ler muito |
+| Sprites | Grade de pixels em escala inteira, `image-rendering: pixelated` | Pixel borrado parece erro, não estilo |
+| Grade | Múltiplos de 4px | Alinha texto, sprite e borda sem pixels "quebrados" |
+
+### O Crabuntu e a panela
+
+<p align="center">
+  <img src=".github/screenshots/prototipo/crabuntu.png" alt="Crabuntu em três expressões, panela de barro e os oito ingredientes em pixel art" width="820">
+</p>
+
+O **Crabuntu**, caranguejo símbolo de Aracaju, é o centro de quase toda tela. Ele fica ao lado da panela, nunca dentro, e muda de cara conforme o momento:
+
+| Expressão | Quando aparece |
+|---|---|
+| Feliz | Entrada, panela, ingrediente coletado, badge novo |
+| Surpreso | Escanear QR, dica de onde ir, coleta que acabou de cair |
+| Triste | QR esgotado, e-mail fora da lista, sem internet |
+
+Os ingredientes vivem num **cardápio ilustrado**: cada um aparece colorido quando já está na panela e cinza quando ainda falta, com o stand ou a palestra onde ele está. A panela ferve com vapor nas quatro cores do Google.
+
+### Badges
+
+<p align="center">
+  <img src=".github/screenshots/prototipo/badges.png" alt="Os 14 badges agrupados por raridade, com exemplos da versão bloqueada" width="560">
+</p>
+
+Cada badge tem um desenho próprio. A **raridade** vem da moldura e da textura de fundo, sempre com algo de Aracaju:
+
+| Raridade | Moldura | Textura |
+|---|---|---|
+| Comum | Cinza | Areia da praia |
+| Incomum | Verde | Mangue |
+| Raro | Azul | Ondas de Atalaia |
+| Épico | Dourada, com brilho nos cantos | Raios de sol |
+| Lendário | Listrada nas quatro cores do Google | Chita nordestina |
+
+Bloqueado, o badge vira uma silhueta cinza. Dá para adivinhar o desenho, mas não a cor. "Mapeou Tudo" passa a se chamar **Já Arrudiou o DevFest** na interface; a `key` do badge continua a mesma, para não apagar o progresso salvo.
+
+### Jornada do participante
+
+| Entrada | E-mail fora da lista | Como jogar | Panela |
 |---|---|---|---|
-| ![Home](.github/screenshots/screenshot-home.png) | ![App](.github/screenshots/screenshot-app.png) | ![Badges](.github/screenshots/screenshot-badges.png) | ![Admin](.github/screenshots/screenshot-admin.png) |
+| ![Entrada](.github/screenshots/prototipo/01-entrada.png) | ![E-mail não inscrito](.github/screenshots/prototipo/02-nao-inscrito.png) | ![Onboarding](.github/screenshots/prototipo/03-onboarding.png) | ![Panela](.github/screenshots/prototipo/04-panela.png) |
+| Login com Google, só para inscritos | O Crabuntu explica e oferece outra conta | Três passos e o aviso de privacidade | Cardápio ilustrado e próxima parada |
 
-### Opção B — com a arte do GDG Aracaju
+| Escanear | Ingrediente na panela | QR esgotado | Badge novo |
+|---|---|---|---|
+| ![Escanear](.github/screenshots/prototipo/05-escanear.png) | ![Coleta com sucesso](.github/screenshots/prototipo/06-coleta-sucesso.png) | ![QR esgotado](.github/screenshots/prototipo/07-coleta-esgotado.png) | ![Badge novo](.github/screenshots/prototipo/08-badge-novo.png) |
+| Câmera dentro do app, com código manual | O ingrediente cai na panela | Limite atingido; o host gera outro | Celebração com raridade e % de quem tem |
 
-| Entrada | Panela | Badges | Coleta | Admin |
-|---|---|---|---|---|
-| ![Home v2](.github/screenshots/v2-home.png) | ![App v2](.github/screenshots/v2-app.png) | ![Badges v2](.github/screenshots/v2-badges.png) | ![Redeem v2](.github/screenshots/v2-redeem.png) | ![Admin v2](.github/screenshots/v2-admin.png) |
+| Badges | Ranking ao vivo | Ranking final | Perfil |
+|---|---|---|---|
+| ![Badges](.github/screenshots/prototipo/09-badges.png) | ![Ranking](.github/screenshots/prototipo/10-ranking.png) | ![Ranking final](.github/screenshots/prototipo/11-ranking-final.png) | ![Perfil](.github/screenshots/prototipo/12-perfil.png) |
+| Agrupados por raridade | Pódio e a sua posição fixa no rodapé | Ranking congelado e top 3 lendário | Cartão para compartilhar e LGPD |
+
+| Sem internet |
+|---|
+| <img src=".github/screenshots/prototipo/13-offline.png" alt="Sem internet" width="220"> |
+| Coletas ficam na fila e sobem depois |
+
+### Host e organização
+
+| Atividade do host | QR ativo |
+|---|---|
+| ![Host: atividade](.github/screenshots/prototipo/14-host-atividade.png) | ![Host: QR](.github/screenshots/prototipo/15-host-qr.png) |
+| O host define quantas pessoas cada QR atende | QR com contador de resgates e validade |
+
+| Painel ao vivo |
+|---|
+| ![Admin: painel ao vivo](.github/screenshots/prototipo/16-admin-painel.png) |
+| Resgates por atividade, alertas e o botão de encerrar o jogo |
+
+| Atividades |
+|---|
+| ![Admin: atividades](.github/screenshots/prototipo/17-admin-atividades.png) |
+| Cada atividade com ingrediente, host, vagas por QR e status |
+
 
 ---
 
