@@ -31,7 +31,7 @@ A moqueca é só o **primeiro tema**. O projeto está sendo construído como um 
 | **Participante** | Entra com a conta Google usada na inscrição, escaneia QR codes nos stands e palestras, acompanha a panela, os badges e o ranking. |
 | **Host** (responsável por um stand, palestra ou workshop) | Gera no celular o QR code de recompensa da sua atividade para quem cumpriu o requisito. |
 | **Admin** (organização do GDG) | Cadastra atividades, define os hosts, importa a lista de inscritos, acompanha o evento ao vivo e encerra o jogo. |
-| **Dev** | Evolui a plataforma a partir das [issues](../../issues), com ajuda do `CLAUDE.md` e das skills em `.claude/skills/`. |
+| **Dev** | Evolui a plataforma a partir das [issues](../../issues), com ajuda do [`CLAUDE.md`](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/CLAUDE.md) e das [skills](https://github.com/laysaalves/codingjam-gdg-halloween/tree/docs/claude-context/.claude/skills). |
 
 ---
 
@@ -94,7 +94,7 @@ A moqueca é só o **primeiro tema**. O projeto está sendo construído como um 
 | Hospedagem | Local | Firebase Hosting (Google Cloud) |
 | App | Site | PWA instalável, funciona com internet instável |
 
-A arquitetura alvo está detalhada em **[`docs/arquitetura-gcp.md`](docs/arquitetura-gcp.md)**: decisões, modelo de dados, diagramas e plano de tarefas. Cada tarefa e cada decisão pendente tem uma [issue](../../issues).
+A arquitetura alvo está detalhada em **[`docs/arquitetura-gcp.md`](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/docs/arquitetura-gcp.md)**: decisões, modelo de dados, diagramas e plano de tarefas. Cada tarefa e cada decisão pendente tem uma [issue](../../issues).
 
 ---
 
@@ -154,7 +154,7 @@ Em linhas gerais:
 - **O Firestore** é o banco. Os celulares "escutam" um único documento de ranking, que o servidor recalcula no máximo a cada poucos segundos. Assim o custo não explode com muita gente.
 - **As regras do jogo** (progresso, badges, pontuação) ficam num pacote único (`packages/core`), usado pelo app e pelo servidor.
 
-Detalhes, diagramas de sequência e justificativas: [`docs/arquitetura-gcp.md`](docs/arquitetura-gcp.md).
+Detalhes, diagramas de sequência e justificativas: [`docs/arquitetura-gcp.md`](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/docs/arquitetura-gcp.md).
 
 ### Tecnologias
 
@@ -229,7 +229,7 @@ src/
 └── router.tsx
 ```
 
-Estrutura **alvo**, descrita em `docs/arquitetura-gcp.md`:
+Estrutura **alvo**, descrita em [`docs/arquitetura-gcp.md`](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/docs/arquitetura-gcp.md):
 
 ```
 apps/web/          PWA, organizada por feature (auth, collect, ranking, badges, host, admin)
@@ -249,19 +249,21 @@ Três regras que valem em qualquer fase:
 
 ## Como contribuir
 
+> **Onde ficam os padrões:** toda a documentação de contexto (`CLAUDE.md`, skills, template de PR e `docs/`) fica na branch **[`docs/claude-context`](https://github.com/laysaalves/codingjam-gdg-halloween/tree/docs/claude-context)**. Ela é a referência para trabalhar em paralelo. Antes de começar uma tarefa, traga essa branch para a sua (`git merge origin/docs/claude-context`), para o Claude Code carregar os padrões.
+
 1. **Escolha uma [issue](../../issues).** Cada uma traz objetivo, critérios de aceite (BDD), testes recomendados, skills recomendadas e dependências. Labels úteis:
    - `caminho-crítico`: precisa estar pronto para o evento.
    - `decisão`: precisa de uma definição do time antes de virar código.
    - `fase:A` … `fase:G`: blocos do plano de tarefas.
 2. **Confira as dependências** listadas na issue. Comece pelas que não dependem de nada.
 3. **Crie a branch** a partir da `master`: `feat/<id-da-tarefa>-<assunto>` (ex.: `feat/C2-redeem-reward`). Use `fix/`, `docs/` ou `chore/` quando fizer sentido.
-4. **Use o agente a seu favor:** o Claude Code lê o `CLAUDE.md` e as skills em `.claude/skills/` (por exemplo `add-station`, `add-badge`, `verify-app`, `open-pr`). Elas guardam os padrões do projeto.
+4. **Use o agente a seu favor:** o Claude Code lê o [`CLAUDE.md`](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/CLAUDE.md) e as [skills](https://github.com/laysaalves/codingjam-gdg-halloween/tree/docs/claude-context/.claude/skills) (por exemplo `add-station`, `add-badge`, `verify-app`, `open-pr`). Elas guardam os padrões do projeto.
 5. **Antes do PR:**
    ```bash
    pnpm build && pnpm lint
    ```
    Mudanças visuais exigem screenshots em 390×844 (skill `verify-app`).
-6. **Abra o PR** seguindo o template (`.github/pull_request_template.md`). Escreva `Closes #<número da issue>` e marque os impactos no evento (QR, progresso salvo).
+6. **Abra o PR** seguindo o [template](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/.github/pull_request_template.md). Escreva `Closes #<número da issue>` e marque os impactos no evento (QR, progresso salvo).
 
 Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`, `chore:`), com a descrição em pt-BR. Identificadores de código ficam em inglês.
 
