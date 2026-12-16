@@ -1,0 +1,183 @@
+name: Validação de PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+    branches: [master, docs/claude-context]
+
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  DOCS_BRANCH: docs/claude-context
+
+jobs:
+  regras:
+    name: Regras da documentação
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Buscar regras na branch de documentação
+        run: |
+          git fetch --no-tags --depth=1 origin "$DOCS_BRANCH"
+          mkdir -p "$RUNNER_TEMP/docs"
+          git show "origin/$DOCS_BRANCH:.github/pr-rules.json" > "$RUNNER_TEMP/docs/pr-rules.json"
+
+      - name: Validar PR
+        id: validate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RULES_PATH: ${{ runner.temp }}/docs/pr-rules.json
+          REPORT_PATH: ${{ runner.temp }}/report.md
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/validate-pr.mjs
+
+      - name: Guardar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-validacao
+          path: ${{ runner.temp }}/report.md
+          if-no-files-found: ignore
+
+  build:
+    name: Build e lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+
+  revisao-ia:
+    name: Revisão por IA (consultiva)
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - name: Sem chave configurada
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::Secret ANTHROPIC_API_KEY não configurado; revisão por IA pulada."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Trazer documentação para o workspace
+        if: env.HAS_KEY == 'true'
+        run: |
+          git fetch --no-tags --depth=1 origin "$DOCS_BRANCH"
+          mkdir -p .docs
+          git --work-tree=.docs checkout "origin/$DOCS_BRANCH" -- CLAUDE.md .claude docs .github/pull_request_template.md
+          git reset -q
+
+      - uses: anthropics/claude-code-action@v1
+        if: env.HAS_KEY == 'true'
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Você revisa o PR #${{ github.event.pull_request.number }} do repositório ${{ github.repository }}.
+            A documentação oficial do projeto está em `.docs/`: `.docs/CLAUDE.md`, as skills em `.docs/.claude/skills/`,
+            `.docs/docs/arquitetura-gcp.md`, os ADRs em `.docs/docs/adr/` (se existirem) e o template `.docs/.github/pull_request_template.md`.
+            Leia o diff com `gh pr diff ${{ github.event.pull_request.number }}` e a issue citada em `Closes #`.
+
+            Aponte SOMENTE desvios em relação ao que está documentado: regras do projeto, arquitetura, critérios de aceite da issue,
+            padrões das skills. Para cada desvio cite o arquivo e a linha do PR e o trecho da documentação que ele contraria.
+            Não comente estilo pessoal nem sugira melhorias que a documentação não pede. Se não houver desvios, diga isso em uma linha.
+            Responda em pt-BR, em um único comentário, com `gh pr comment ${{ github.event.pull_request.number }} --body-file <arquivo>`.
+            Comece o comentário com "## 🤖 Revisão por IA (consultiva)" e termine lembrando que ela não substitui a revisão humana.
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,Write,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh pr comment:*)"
+
+  veredito:
+    name: Validação por documentação
+    needs: [regras, build]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: relatorio-validacao
+          path: relatorio
+
+      - name: Comentar e aprovar
+        uses: actions/github-script@v7
+        env:
+          REGRAS: ${{ needs.regras.result }}
+          BUILD: ${{ needs.build.result }}
+        with:
+          script: |
+            const fs = require('fs')
+            const pr = context.payload.pull_request
+            const { owner, repo } = context.repo
+            const regras = process.env.REGRAS
+            const build = process.env.BUILD
+            const buildOk = build === 'success'
+            const ok = regras === 'success' && buildOk
+
+            let report = '<!-- pr-docs-validation -->\n## ❌ Validação por documentação\n\nNão foi possível gerar o relatório; veja os logs do workflow.'
+            try { report = fs.readFileSync('relatorio/report.md', 'utf8') } catch {}
+            if (!buildOk) report += `\n\n### Build e lint\n\n❌ \`pnpm build\` ou \`pnpm lint\` falhou (resultado: \`${build}\`). Veja o job **Build e lint**.`
+
+            const isFork = pr.head.repo.full_name !== `${owner}/${repo}`
+            if (isFork) { core.notice('PR de fork: sem permissão para comentar/aprovar; o status do check vale.') }
+            else {
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number })
+              const mine = comments.find(c => c.user.type === 'Bot' && c.body.includes('<!-- pr-docs-validation -->'))
+              if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body: report })
+              else await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body: report })
+
+              const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: pr.number })
+              const botApprovals = reviews.filter(r => r.user.login === 'github-actions[bot]' && r.state === 'APPROVED')
+              if (!ok) {
+                for (const r of botApprovals) {
+                  await github.rest.pulls.dismissReview({ owner, repo, pull_number: pr.number, review_id: r.id,
+                    message: 'Nova execução da validação por documentação reprovou o PR.' }).catch(e => core.warning(e.message))
+                }
+              } else if (!botApprovals.some(r => r.commit_id === pr.head.sha)) {
+                try {
+                  await github.rest.pulls.createReview({
+                    owner, repo, pull_number: pr.number, commit_id: pr.head.sha, event: 'APPROVE',
+                    body: '✅ Validação por documentação aprovada. Falta a aprovação humana.',
+                  })
+                } catch (e) {
+                  core.warning(`Não foi possível aprovar como bot (${e.message}). Ative "Allow GitHub Actions to create and approve pull requests" em Settings → Actions → General, ou use só o check obrigatório.`)
+                }
+              }
+            }
+            if (!ok) core.setFailed(`Validação reprovada (regras: ${regras}, build: ${build}).`)

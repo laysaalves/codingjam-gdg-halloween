@@ -264,6 +264,13 @@ Três regras que valem em qualquer fase:
    ```
    Mudanças visuais exigem screenshots em 390×844 (skill `verify-app`).
 6. **Abra o PR** seguindo o [template](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/.github/pull_request_template.md). Escreva `Closes #<número da issue>` e marque os impactos no evento (QR, progresso salvo).
+7. **Duas aprovações para o merge:**
+   - **Automática — "Validação por documentação":** a action [`pr-validation.yml`](.github/workflows/pr-validation.yml) confere o PR contra as regras em [`.github/pr-rules.json`](https://github.com/laysaalves/codingjam-gdg-halloween/blob/docs/claude-context/.github/pr-rules.json) (branch de docs): nome da branch, título, issue vinculada, checklist do template, screenshot em mudança visual, arquivos proibidos, regras de código do `CLAUDE.md` e das skills, além de `pnpm build` e `pnpm lint`. O resultado aparece num comentário do PR, dizendo o que ajustar. Se tudo passar, o bot aprova o PR.
+   - **Humana:** uma pessoa do time revisa e aprova.
+
+   Opcionalmente, com o secret `ANTHROPIC_API_KEY` configurado, o Claude comenta desvios da arquitetura e das skills. Esse comentário é consultivo e não bloqueia o merge.
+
+   Mudou um padrão na documentação? Atualize a regra correspondente em `pr-rules.json` no mesmo PR da branch de docs.
 
 Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`, `chore:`), com a descrição em pt-BR. Identificadores de código ficam em inglês.
 
