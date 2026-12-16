@@ -2,6 +2,8 @@
 
 <!-- Resumo em 1-3 linhas e o porquê. -->
 
+Closes #<!-- número da issue -->
+
 ## Tipo
 
 - [ ] Feature
@@ -25,6 +27,8 @@
 <!-- Obrigatório para mudanças visuais (390×844). -->
 
 ## Checklist
+
+<!-- A action "Validação por documentação" confere este template contra .github/pr-rules.json. Os itens de build e lint são obrigatórios. -->
 
 - [ ] `pnpm build` passa
 - [ ] `pnpm lint` passa

@@ -1,0 +1,35 @@
+{
+  "$comment": "Regras lidas pela action 'Validação de PR' (.github/workflows/pr-validation.yml na master). Mantidas aqui, na branch docs/claude-context, junto com o CLAUDE.md e as skills: mudou um padrão na documentação, atualize a regra correspondente no mesmo PR. Padrões são expressões regulares JavaScript.",
+
+  "branchPattern": "^(feat|fix|docs|chore|refactor|style|ci|test|perf)/[A-Za-z0-9][A-Za-z0-9._-]*$",
+  "titlePattern": "^(feat|fix|docs|chore|refactor|style|ci|test|perf)(\\([^)]+\\))?!?: .+",
+  "requireClosesIssue": true,
+
+  "requiredChecklist": ["`pnpm build` passa", "`pnpm lint` passa"],
+  "checkboxGroups": [
+    { "section": "Tipo", "options": ["Feature", "Correção", "Visual / design", "Documentação", "Outro"] },
+    { "section": "Impactos no evento", "options": ["Altera token", "Altera `id`", "Nenhum"] }
+  ],
+
+  "visualPaths": ["src/pages/", "src/components/", "src/index.css", "apps/web/src/", "index.html"],
+
+  "forbiddenFiles": [
+    { "id": "pnpm", "pattern": "(^|/)(package-lock\\.json|yarn\\.lock)$", "message": "O projeto usa **pnpm**. Remova o lockfile de npm/yarn e use `pnpm install`.", "source": "CLAUDE.md → Regras" },
+    { "id": "segredos", "pattern": "(^|/)\\.env(\\..*)?$", "except": "\\.env\\.example$", "message": "Arquivo `.env` não pode ser versionado. Use `.env.example` sem valores reais.", "source": "docs/arquitetura-gcp.md → Segurança" },
+    { "id": "css", "pattern": "\\.css$", "except": "(^|/)index\\.css$", "message": "Estilos ficam em Tailwind + `@theme` no `index.css`. Não crie novos arquivos `.css`.", "source": "skill gdg-ui" }
+  ],
+
+  "contentRules": [
+    { "id": "storage", "files": "^(src|apps/web/src)/.*\\.(ts|tsx)$", "exclude": "(^|/)(lib/storage\\.ts|data/)", "pattern": "\\blocalStorage\\b", "message": "`localStorage` só pode ser usado em `src/lib/storage.ts` (ou na camada `data/` de repositórios).", "source": "skill player-storage" },
+    { "id": "logica-pura", "files": "^(src/lib/game-logic\\.ts|packages/core/)", "pattern": "from ['\"](react|react-dom|firebase|firebase/.*|firebase-admin)['\"]|\\blocalStorage\\b|\\bfetch\\(|\\bwindow\\.|\\bdocument\\.", "message": "Regras de jogo devem ser puras: sem React, Firebase, `localStorage`, `fetch` ou DOM.", "source": "CLAUDE.md → Regras; docs/arquitetura-gcp.md → Plataforma reutilizável" },
+    { "id": "sem-any", "files": "\\.(ts|tsx)$", "pattern": ":\\s*any\\b|<any>|\\bas any\\b", "message": "Evite `any`; tipe o dado (tipos em `src/types/` ou `packages/core`).", "source": "CLAUDE.md → Regras" },
+    { "id": "firestore-cliente", "files": "^(src|apps/web/src)/(pages|components)/", "pattern": "from ['\"]firebase/firestore['\"]", "message": "Componentes não falam direto com o Firestore: use os repositórios de dados.", "source": "docs/arquitetura-gcp.md → Plataforma reutilizável" },
+    { "id": "escrita-sensivel", "files": "^(src|apps/web/src)/", "pattern": "\\b(setDoc|updateDoc|addDoc|runTransaction)\\b.*\\b(redemptions|rewardTokens|leaderboard|badges|counters)\\b", "message": "Resgate, tokens, ranking e badges são gravados só pelas Cloud Functions, nunca pelo cliente.", "source": "docs/arquitetura-gcp.md → Antifraude" }
+  ],
+
+  "contentWarnings": [
+    { "id": "tokens", "files": "(^|/)lib/tokens\\.ts$", "message": "Mudou `tokens.ts`: QR codes já impressos podem parar de funcionar. Confirme com a organização.", "source": "skill add-station" },
+    { "id": "console", "files": "^(src|apps/web/src|functions/src)/.*\\.(ts|tsx)$", "pattern": "\\bconsole\\.log\\(", "message": "`console.log` esquecido? Em produção use o logger (Cloud Logging / `logClientError`).", "source": "docs/arquitetura-gcp.md → Observabilidade" },
+    { "id": "lgpd", "files": "^(src|apps/web/src|functions/src)/", "pattern": "\\b(cpf|telefone|phone|birth|nascimento)\\b", "message": "Possível dado pessoal novo. Verifique a seção LGPD antes de coletar ou exibir.", "source": "docs/arquitetura-gcp.md → LGPD" }
+  ]
+}
